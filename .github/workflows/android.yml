@@ -1,0 +1,67 @@
+
+name: Build MIMETICAQUAGARDEN APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Preparar archivos web
+        run: |
+          mkdir www
+          cp index.html www/index.html
+          cp icon.png www/icon.png
+          cat > package.json <<'EOF'
+          {
+            "name": "mimeticaquagarden",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.mimeticaquagarden.app",
+            "appName": "MIMETICAQUAGARDEN",
+            "webDir": "www"
+          }
+          EOF
+
+      - name: Instalar Capacitor
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Crear aplicación Android
+        run: npx cap add android
+
+      - name: Sincronizar aplicación
+        run: npx cap sync android
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIMETICAQUAGARDEN-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
