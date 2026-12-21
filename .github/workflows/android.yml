@@ -27,9 +27,10 @@ jobs:
 
       - name: Preparar archivos web
         run: |
-          mkdir www
+          mkdir -p www assets
           cp index.html www/index.html
           cp icon.png www/icon.png
+          cp icon.png assets/icon.png
           cat > package.json <<'EOF'
           {
             "name": "mimeticaquagarden",
@@ -46,10 +47,13 @@ jobs:
           EOF
 
       - name: Instalar Capacitor
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
 
       - name: Crear aplicación Android
         run: npx cap add android
+
+      - name: Generar iconos Android
+        run: npx capacitor-assets generate --android
 
       - name: Sincronizar aplicación
         run: npx cap sync android
