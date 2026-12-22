@@ -47,7 +47,7 @@ jobs:
           EOF
 
       - name: Instalar Capacitor
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets @capacitor/local-notifications
 
       - name: Crear aplicación Android
         run: npx cap add android
@@ -75,6 +75,11 @@ jobs:
               }
           }
           EOF
+
+      - name: Sonido silencioso para los avisos
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          python3 -c "import wave;w=wave.open('android/app/src/main/res/raw/silencio.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(8000);w.writeframes(bytes(1600));w.close()"
 
       - name: Compilar APK
         run: |
