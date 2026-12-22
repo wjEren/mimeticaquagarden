@@ -47,7 +47,7 @@ jobs:
           EOF
 
       - name: Instalar Capacitor
-        run: npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets @capacitor/local-notifications
+        run: npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets @capacitor/local-notifications@8
 
       - name: Crear aplicación Android
         run: npx cap add android
