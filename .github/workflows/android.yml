@@ -1,94 +1,49 @@
-
-name: Build MIMETICAQUAGARDEN APK
-
+name: Compilar APK
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar proyecto
-        uses: actions/checkout@v4
-
-      - name: Preparar Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Preparar Java
-        uses: actions/setup-java@v4
+          node-version: 20
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-
-      - name: Preparar archivos web
+          java-version: 17
+      - name: Crear proyecto Android
         run: |
-          mkdir -p www assets
-          cp index.html www/index.html
-          cp icon.png www/icon.png
-          cp icon.png assets/icon.png
-          cat > package.json <<'EOF'
-          {
-            "name": "mimeticaquagarden",
-            "version": "1.0.0",
-            "private": true
-          }
-          EOF
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.mimeticaquagarden.app",
-            "appName": "MIMETICAQUAGARDEN",
-            "webDir": "www"
-          }
-          EOF
-
-      - name: Instalar Capacitor
-        run: npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/assets @capacitor/local-notifications@8
-
-      - name: Crear aplicación Android
-        run: npx cap add android
-
-      - name: Generar iconos Android
-        run: npx capacitor-assets generate --android
-
-      - name: Sincronizar aplicación
-        run: npx cap sync android
-
-      - name: Usar siempre la misma firma
+          mkdir -p www && cp index.html www/
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init MIMETICAQUAGARDEN com.mimeticaquagarden.app --web-dir=www
+          npx cap add android
+          npx cap sync android
+      - name: Icono de la app
         run: |
-          echo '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' | base64 -d > mqg.p12
-          cat >> android/app/build.gradle <<'EOF'
-
-          android {
-              signingConfigs {
-                  debug {
-                      storeFile file('../../mqg.p12')
-                      storeType 'PKCS12'
-                      storePassword 'android'
-                      keyAlias 'androiddebugkey'
-                      keyPassword 'android'
-                  }
-              }
-          }
-          EOF
-
-      - name: Sonido silencioso para los avisos
-        run: |
-          mkdir -p android/app/src/main/res/raw
-          python3 -c "import wave;w=wave.open('android/app/src/main/res/raw/silencio.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(8000);w.writeframes(bytes(1600));w.close()"
-
-      - name: Compilar APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Guardar APK
-        uses: actions/upload-artifact@v4
+          test -f icon.png || { echo "FALTA icon.png en la raiz del repositorio"; exit 1; }
+          pip install --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          im = Image.open('icon.png').convert('RGBA')
+          sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+          base = 'android/app/src/main/res'
+          for d, s in sizes.items():
+              p = base + '/mipmap-' + d
+              os.makedirs(p, exist_ok=True)
+              r = im.resize((s, s), Image.LANCZOS)
+              for n in ('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'):
+                  r.save(p + '/' + n + '.png')
+          PY
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+      - name: Compilar
+        run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
           name: MIMETICAQUAGARDEN-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
