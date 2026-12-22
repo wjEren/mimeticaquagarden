@@ -38,7 +38,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S;try{S=JSON.parse(localStorage.getItem('mqg'))}catch(e){}
 S=S||{aq:[],set:{city:'',state:'',country:'',lat:'',lon:'',wake:450,sleep:1380,maxWeek:2,minH:48,waterD:14},ph:{log:{},acc:{},no2:{},mode:''}};
-const save=()=>{try{localStorage.setItem('mqg',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mqg',JSON.stringify(S))}catch(e){}pronto()};
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)};
@@ -182,6 +182,7 @@ function vPhoto(){const dt=today(),P=plan(dt),st=S.set;
  <p>Duración total de luz hoy: <b class="ly">${Math.round(tot/6)/10} h</b></p>
  <button class="btn s" onclick="S.ph.no2[today()]=${no2?'false':'true'};save();render()">${no2?'Integrar segundo bloque':'Quitar segundo bloque'}</button>
  <div class="card"><b>Propuesta de hoy:</b> ${acc=='ok'?'<span class="ok">aceptada</span>':acc=='no'?'<span class="warn">rechazada</span>':'sin revisar'}<br><button class="btn g s" onclick="S.ph.acc[today()]='ok';save();render()">Aceptar</button><button class="btn o s" onclick="S.ph.acc[today()]='no';save();render()">Rechazar</button></div>
+ <div class="card"><b>Pedir el favor por WhatsApp</b><br><button class="btn o s" onclick="favor('enc')">Encender la luz 💛</button><button class="btn o s" onclick="favor('apa')">Apagar la luz 💛</button></div>
  <p class="muted">Son recomendaciones: la app no controla lámparas. La temperatura se vigila aparte y la luz puede calentar el agua. Más luz u oscuridad no siempre es mejor.</p>`}
 function modo(m){if(m!='despiertos'){S.ph.mode=m;save();return render()}
  const d=today(),now=nowMin(),go2=()=>{S.ph.mode=m;S.ph.woke={d,m:now};save();render()},old=S.ph.woke&&S.ph.woke.d==d;
@@ -199,6 +200,22 @@ function vSet(){return `<h1>Ajustes</h1><h2>Ubicación</h2><p class="muted">Se e
  <label>Elegir de la lista</label><select onchange="pickCity(this.value)"><option value="">Elegir ciudad…</option>${CITIES.map((c,i)=>`<option value="${i}">${c[0]}, ${c[2]}</option>`).join('')}</select><p class="muted">Si tu ciudad no está, escríbela abajo con sus coordenadas.</p>${fld('Ciudad','city')}${fld('Estado o provincia','state')}${fld('País','country')}${fld('Latitud (ej. 40.42, sur con signo −)','lat','text','inputmode="decimal"')}${fld('Longitud (ej. −3.70, oeste con signo −)','lon','text','inputmode="decimal"')}
  <h2>Fotoperíodo</h2><label>Hora habitual de despertar</label><select onchange="S.set.wake=+this.value;save()">${tOpts(S.set.wake)}</select><label>Hora habitual de dormir</label><select onchange="S.set.sleep=+this.value;save()">${tOpts(S.set.sleep)}</select>
  <h2>Alimentación</h2>${fld('Máximo de tomas en 7 días','maxWeek','number')}${fld('Horas mínimas entre tomas','minH','number')}
- <h2>Cambios de agua</h2>${fld('Cada cuántos días','waterD','number')}<p class="muted">Todos los datos se guardan solo en este teléfono, en este navegador.</p>`}
+ <h2>Cambios de agua</h2>${fld('Cada cuántos días','waterD','number')}<p class="muted">Todos los datos se guardan solo en este teléfono, en este navegador.</p>${vAvisos()}`}
+function av(){return S.av=S.av||{wa:true,num:'',apa:'Mi amor 💛, los pececitos ya quieren descansar. ¿Les apagas la luz, por favor?\nCorazón, nuestro jardín acuático se va a la siesta 🌿. ¿Me ayudas apagando su luz?\nCariño 🐠, un favorcito con mucho amor: es hora de apagar la luz del acuario. ¡Gracias!\nTe quiero 💛. ¿Le das las buenas noches al acuario apagando su luz?',enc:'Mi amor 💛, ¿le das los buenos días al acuario encendiendo su luz?\nCorazón 🌿, nuestras plantas te esperan. ¿Me enciendes la luz del acuario?\nCariño 🐠, un favorcito con un beso: ¿enciendes la luz de los peces?'}}
+function vAvisos(){const a=av();return `<h2>WhatsApp a tu pareja</h2><button class="btn o s" onclick="av().wa=!av().wa;save();render()">${a.wa?'Activado: tocar para desactivar':'Desactivado: tocar para activar'}</button><label>Número con código de país (ej. 1 239 555 0000)</label><input type="tel" value="${esc(a.num)}" oninput="av().num=this.value;save()"><label>Mensajes para apagar (uno por línea)</label><textarea rows="6" style="width:100%" oninput="av().apa=this.value;save()">${esc(a.apa)}</textarea><label>Mensajes para encender</label><textarea rows="5" style="width:100%" oninput="av().enc=this.value;save()">${esc(a.enc)}</textarea>`}
+function favor(k){const a=av(),n=a.num.replace(/\D/g,'');if(!a.wa)return alert2('WhatsApp está desactivado en Ajustes.');if(!n)return alert2('Escribe el número en Ajustes.');const L=a[k].split('\n').filter(x=>x.trim());if(!L.length)return alert2('Escribe al menos un mensaje en Ajustes.');location.href=`https://wa.me/${n}?text=${encodeURIComponent(L[Math.floor(Math.random()*L.length)])}`}
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+let TAV;function pronto(){clearTimeout(TAV);TAV=setTimeout(()=>avisos().catch(e=>console.log(e)),800)}
+function lista(){const L=[],t=today(),at=(d,m)=>{const x=new Date(d+'T00:00');x.setMinutes(m);return x},h=+S.set.wake+60;
+ const push=(d,m,channelId,title,body,luz)=>{const w=at(d,m);if(w>new Date())L.push({id:L.length+1,title,body,channelId,schedule:{at:w,allowWhileIdle:true},extra:{luz}})};
+ for(let i=0;i<7;i++){const d=add(t,i),P=plan(d);if(!P)break;const f=av().wa?'Toca para pedir el favor por WhatsApp.':'Es hora de apagar.';push(d,P.e1,'vibra','Apagar la luz',f,1);if(!S.ph.no2[d])push(d,P.e2,'vibra','Apagar la luz',f,1)}
+ S.aq.forEach(a=>{[[nextFeeds(a,1)[0],'Alimentar'],[nextWaters(a,1)[0],'Cambiar el agua']].forEach(([d,n])=>{if(!d)return;let x=maxd(d,t);if(at(x,h)<=new Date())x=add(x,1);push(x,h,'visual',n,a.name)});(a.tasks||[]).forEach(k=>{if(!k.done)push(k.date,h,'vibra','Tarea',k.title+' · '+a.name)})});return L}
+async function avisos(){const n=LN();if(!n)return;let p=await n.checkPermissions();if(p.display!='granted')p=await n.requestPermissions();if(p.display!='granted')return;
+ await n.createChannel({id:'visual',name:'Alimentar y agua (solo visual)',importance:2,vibration:false});
+ await n.createChannel({id:'vibra',name:'Vibración corta',importance:3,vibration:true,sound:'silencio.wav'});
+ const old=await n.getPending();if(old.notifications.length)await n.cancel({notifications:old.notifications.map(x=>({id:x.id}))});
+ const L=lista();if(L.length)await n.schedule({notifications:L})}
+if(LN())LN().addListener('localNotificationActionPerformed',e=>{if(e.notification.extra&&e.notification.extra.luz&&av().wa){go('photo');favor('apa')}});
 render();
+pronto();
 </script></body></html>
